@@ -7,7 +7,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
       - run: sudo apt-get update && sudo apt-get install -y graphviz=2.42.2-9ubuntu0.1
       - run: bash tools/install_pinned_doxygen.sh
       - name: Verify pinned documentation toolchain
@@ -22,7 +22,7 @@ jobs:
       - run: python3 tools/fix_doxygen_index_anchors.py build/doxygen/html
       - run: python3 tools/validate_docs.py build/doxygen/html
       - run: python3 tools/package_docs.py build/doxygen/html build/doxygen/AsyncHttpsServer_v0.1.0_Doxygen_HTML.zip
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: asynchttps-server-documentation-review-package
           path: |
