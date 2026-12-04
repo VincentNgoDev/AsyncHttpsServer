@@ -1,0 +1,9 @@
+# Performance and qualification evidence
+
+This release makes no throughput, latency, connection-capacity, or production-security claim. The recorded hardware runs were functional qualification workloads, not controlled performance benchmarks. No reliable latency distribution or cross-board comparison is available for publication.
+
+A 30-minute ESP32-S3 stable-power qualification capture completed before the final corrective source changes. It exercised a mixed sequential/concurrent route workload with 1,137 HTTP requests, zero recorded transport errors, and zero uptime reversals. The captured LittleFS image lacked five WOFF2 fixture paths, producing 618 static-file 404 responses; these were fixture-data misses and are excluded from server-performance interpretation. The request count is not a throughput claim: the workload mixed routes and included client pacing, and no latency histogram was collected. The capture is historical evidence and does not qualify the exact final source revision.
+
+The evidence is version/configuration bounded: Arduino-ESP32 Core 3.3.3, ESP32-S3 16 MB flash / OPI PSRAM, accepted DC-01 through DC-05 workloads. S2 evidence is a focused functional smoke, not a matched performance run. Detailed raw logs and device identifiers are not included in the public performance summary.
+
+Future performance reports should state exact library/source version, board/FQBN, Core/IDF, PSRAM, power condition, client count, request mix, concurrency, asset sizes, warm/cold cache behavior, sample count, timeout/error handling and latency percentiles. Sanitize all identifiers and credentials. Do not infer support limits from a single successful workload.

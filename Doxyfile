@@ -1,0 +1,78 @@
+# Reproducible public API documentation for AsyncHttpsServer.
+# Generate with: powershell -NoProfile -ExecutionPolicy Bypass -File tools/generate_docs.ps1
+PROJECT_NAME           = AsyncHttpsServer
+PROJECT_NUMBER         = 0.1.0
+PROJECT_BRIEF          = "Bounded asynchronous HTTPS server for ESP32"
+OUTPUT_DIRECTORY       = build/doxygen
+CREATE_SUBDIRS         = NO
+OUTPUT_LANGUAGE        = English
+MARKDOWN_SUPPORT       = YES
+JAVADOC_AUTOBRIEF      = YES
+BUILTIN_STL_SUPPORT    = YES
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+HIDE_UNDOC_MEMBERS     = YES
+HIDE_UNDOC_CLASSES     = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = YES
+WARN_AS_ERROR          = NO
+WARN_FORMAT            = "$file:$line: $text"
+WARN_LOGFILE           = build/doxygen/warnings.log
+INPUT                  = docs/API_REFERENCE.md \
+                         docs/API_NAMING_CONVENTION.md \
+                         docs/RELEASE_MANAGEMENT.md \
+                         docs/ARCHITECTURE.md \
+                         docs/BOARD_COMPATIBILITY.md \
+                         docs/DEVELOPER_GUIDE.md \
+                         docs/API_AND_RESOURCE_GUIDE.md \
+                         docs/MEMORY_ARCHITECTURE.md \
+                         docs/SSE.md \
+                         docs/STATIC_FILES.md \
+                         docs/KNOWN_LIMITATIONS.md \
+                         src/AsyncHttpsServer.h \
+                         src/AsyncHttpsSse.h \
+                         src/AsyncHttpsSseCore.h \
+                         src/AsyncHttpsStaticFile.h \
+                         src/AsyncHttpsServer.cpp \
+                         src/AsyncHttpsSse.cpp \
+                         src/AsyncHttpsStaticFile.cpp \
+                         src/ResponseWriter.cpp \
+                         src/RequestView.cpp
+INPUT_ENCODING         = UTF-8
+FILE_PATTERNS          = *.h *.cpp *.md
+RECURSIVE              = NO
+SHOW_FILES             = YES
+EXCLUDE_PATTERNS       = */AsyncHttpsDiagnostics.h */AsyncHttpsMemory.h */RequestLifecycle.h
+EXCLUDE_SYMBOLS        = async_https::SseClientQueue
+USE_MDFILE_AS_MAINPAGE = docs/API_REFERENCE.md
+SOURCE_BROWSER         = YES
+REFERENCED_BY_RELATION = YES
+REFERENCES_RELATION    = YES
+REFERENCES_LINK_SOURCE = YES
+HAVE_DOT               = YES
+DOT_IMAGE_FORMAT       = svg
+INTERACTIVE_SVG        = YES
+DOT_CLEANUP            = YES
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = YES
+GRAPHICAL_HIERARCHY    = YES
+INCLUDE_GRAPH          = YES
+INCLUDED_BY_GRAPH      = YES
+CALL_GRAPH             = YES
+CALLER_GRAPH           = YES
+UML_LOOK               = YES
+DOT_GRAPH_MAX_NODES    = 45
+MAX_DOT_GRAPH_DEPTH    = 3
+HTML_OUTPUT            = html
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_RTF           = NO
+GENERATE_MAN           = NO
+GENERATE_XML           = NO
+ENABLE_PREPROCESSING   = YES
+INCLUDE_PATH           = src
+PREDEFINED             = ASYNC_HTTPS_ENABLE_DIAGNOSTICS
+
+IMAGE_PATH = docs/diagrams

@@ -1,0 +1,26 @@
+name: Bug report
+about: Report a reproducible problem in the public library
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove credentials, private keys, MAC addresses, serial numbers, public IPs, and unsanitized logs before submitting.
+  - type: input
+    id: version
+    attributes: { label: Library version, placeholder: 0.1.0 }
+    validations: { required: true }
+  - type: input
+    id: core
+    attributes: { label: Arduino-ESP32 Core version and FQBN }
+    validations: { required: true }
+  - type: textarea
+    id: reproduce
+    attributes: { label: Reproduction steps }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: Expected and actual behavior }
+    validations: { required: true }
+  - type: textarea
+    id: evidence
+    attributes: { label: Sanitized logs or test output }

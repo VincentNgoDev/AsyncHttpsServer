@@ -1,0 +1,23 @@
+name: Board compatibility report
+about: Share a community test result for an ESP32 board configuration
+labels: [board-compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: This is a community report, not an official support claim. Redact secrets and device identifiers. Follow docs/BOARD_COMPATIBILITY_REPORT_TEMPLATE.md.
+  - type: input
+    id: board
+    attributes: { label: Board name and revision }
+    validations: { required: true }
+  - type: input
+    id: fqbn
+    attributes: { label: Exact FQBN, Arduino-ESP32 Core version, and PSRAM mode }
+    validations: { required: true }
+  - type: input
+    id: sketch
+    attributes: { label: Example or test command }
+    validations: { required: true }
+  - type: textarea
+    id: result
+    attributes: { label: Compile/runtime result and sanitized evidence }
+    validations: { required: true }

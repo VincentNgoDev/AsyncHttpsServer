@@ -1,0 +1,39 @@
+name: Prepare Documentation Pages
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: sudo apt-get update && sudo apt-get install -y graphviz=2.42.2-9ubuntu0.1
+      - run: bash tools/install_pinned_doxygen.sh
+      - run: test "$(doxygen --version | cut -d' ' -f1)" = "1.18.0" && dot -V 2>&1 | grep -F '2.42.2'
+      - run: doxygen Doxyfile
+      - run: python3 tools/normalize_diagram_line_endings.py
+      - run: python3 tools/fix_doxygen_index_anchors.py build/doxygen/html
+      - run: python3 tools/validate_docs.py build/doxygen/html
+      - run: python3 tools/package_docs.py build/doxygen/html build/doxygen/AsyncHttpsServer_v0.1.0_Doxygen_HTML.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: asynchttps-server-documentation-review-package
+          path: |
+            build/doxygen/html/
+            build/doxygen/AsyncHttpsServer_v0.1.0_Doxygen_HTML.zip
+          if-no-files-found: error
+          retention-days: 14
+  deploy:
+    needs: build
+    if: vars.PUBLIC_RELEASE_APPROVED == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages-public-release
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
