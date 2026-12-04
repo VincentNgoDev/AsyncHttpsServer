@@ -10,7 +10,12 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - run: sudo apt-get update && sudo apt-get install -y graphviz=2.42.2-9ubuntu0.1
       - run: bash tools/install_pinned_doxygen.sh
-      - run: test "$(doxygen --version | cut -d' ' -f1)" = "1.18.0" && dot -V 2>&1 | grep -F '2.42.2'
+      - name: Verify pinned documentation toolchain
+        run: |
+          doxygen --version
+          dot -V
+          test "$(doxygen --version | cut -d' ' -f1)" = "1.18.0"
+          test "$(dpkg-query -W -f='${Version}' graphviz)" = "2.42.2-9ubuntu0.1"
       - run: doxygen Doxyfile
       - run: python3 tools/normalize_diagram_line_endings.py
       - run: python3 tools/fix_doxygen_index_anchors.py build/doxygen/html
