@@ -1,0 +1,10 @@
+/* Keep the extracted main-page Graphviz SVGs readable and interactive. */
+#doc-content object[type="image/svg+xml"][data^="core-"] {
+  display: block;
+  box-sizing: border-box;
+  width: min(92%, 1200px);
+  height: min(70vh, 700px);
+  min-height: 320px;
+  margin: 1rem auto;
+  pointer-events: auto !important;
+}
