@@ -45,6 +45,7 @@ jobs:
           dot -V
           test "$(doxygen --version | cut -d' ' -f1)" = "1.18.0"
           test "$(dpkg-query -W -f='${Version}' graphviz)" = "2.42.2-9ubuntu0.1"
+      - run: mkdir -p build/doxygen
       - run: doxygen Doxyfile
       - run: python3 tools/normalize_diagram_line_endings.py
       - run: python3 tools/fix_doxygen_index_anchors.py build/doxygen/html
