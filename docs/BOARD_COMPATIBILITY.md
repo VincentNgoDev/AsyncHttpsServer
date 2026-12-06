@@ -1,5 +1,7 @@
 # Board compatibility
 
+The maintainer-verified profiles below record v0.1.0 qualification and remain historical evidence. The separate v0.1.1 results below record only the current release-closeout checks; they do not expand the v0.1.0 board or workload claims.
+
 Compatibility status is scoped to the exact board profile and Arduino-ESP32 version below. It is not a claim that every board in the same chip family works.
 
 | MCU / profile | FQBN and platform | Status | Evidence boundary |
@@ -11,6 +13,15 @@ Compatibility status is scoped to the exact board profile and Arduino-ESP32 vers
 | ESP8266 | Any | **Unsupported** | This release targets ESP32 and uses ESP-IDF HTTPS-server facilities. |
 
 Both maintainer-verified profiles used Arduino-ESP32 Core 3.3.3 and disposable test credentials. Production certificate trust/security qualification is not complete. There is no declared maximum connection count. ESP-NOW + HTTPS coexistence remains unqualified as a system workload.
+
+## v0.1.1 Request Address API closeout
+
+| Profile | Build evidence | Runtime evidence | Limits |
+|---|---|---|---|
+| LOLIN S2 Mini, `esp32:esp32:lolin_s2_mini` | Current-source AP and AP_STA sketches compiled with Arduino-ESP32 Core 3.3.3. | **AP and AP_STA PASS:** S2FNR2 identified; HTTPS `/address` returned HTTP 200 through AP and STA. A controlled TCP RST was sent while the slow test callback was observed active; it remained active after the reset, exited, and a fresh request succeeded. | Port mapping is dynamic: the reliable CLI entry was COM4, then esptool switched to COM5 for ROM bootloader access. No filesystem image was needed. |
+| ESP32-S3 N16R8, `esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi` | Current-source STA test sketch compiled with Arduino-ESP32 Core 3.3.3. | **STA PASS (previous closeout evidence):** HTTP 200 from a host on Ethernet; 16/16 concurrent responses contained the expected remote and local IPv4-mapped IPv6 addresses. | This focused test does not establish capacity/performance or production TLS qualification. |
+
+These are focused v0.1.1 address checks, not capacity, performance, production TLS, or long-duration qualification. See [Release Qualification v0.1.1](RELEASE_QUALIFICATION_v0.1.1.md) for commands and detailed evidence.
 
 ## Community testing
 

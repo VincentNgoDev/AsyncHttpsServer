@@ -50,14 +50,14 @@ jobs:
       - run: python3 tools/normalize_diagram_line_endings.py
       - run: python3 tools/fix_doxygen_index_anchors.py build/doxygen/html
       - run: python3 tools/validate_docs.py build/doxygen/html
-      - run: python3 tools/package_docs.py build/doxygen/html build/doxygen/AsyncHttpsServer_v0.1.0_Doxygen_HTML.zip
+      - run: python3 tools/package_docs.py build/doxygen/html build/doxygen/AsyncHttpsServer_v0.1.1_Doxygen_HTML.zip
       - run: python3 tests/test_package_docs.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: asynchttps-server-doxygen-html-and-portable-zip
           path: |
             build/doxygen/html/
-            build/doxygen/AsyncHttpsServer_v0.1.0_Doxygen_HTML.zip
+            build/doxygen/AsyncHttpsServer_v0.1.1_Doxygen_HTML.zip
           if-no-files-found: error
           retention-days: 14
   arduino-lint:

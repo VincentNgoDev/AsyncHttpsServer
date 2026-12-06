@@ -39,9 +39,9 @@ inline bool initializeExampleNetwork(const char* accessPointName) {
 inline bool configureExampleServer(async_https::AsyncHttpsServer& server,
                                    async_https::ServerConfig& config) {
     config.certificatePem = kTestCertificate;
-    config.certificatePemBytes = sizeof(kTestCertificate) - 1;
+    config.certificatePemBytes = sizeof(kTestCertificate);
     config.privateKeyPem = kTestPrivateKey;
-    config.privateKeyPemBytes = sizeof(kTestPrivateKey) - 1;
+    config.privateKeyPemBytes = sizeof(kTestPrivateKey);
     config.port = 443;
     config.maxOpenSockets = 4;
     config.workerCount = 2;

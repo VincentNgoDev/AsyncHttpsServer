@@ -4,6 +4,7 @@
 #include "esp_memory_utils.h"
 #include "esp_system.h"
 #include "esp32-hal-psram.h"
+#include "lwip/sockets.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
 
@@ -11,6 +12,7 @@
 #include <chrono>
 #include <cstdlib>
 #include <cstring>
+#include <cstdio>
 #include <new>
 #include <thread>
 #include <unordered_map>
@@ -27,6 +29,14 @@ std::atomic<uint32_t> randomValue{1000};
 std::atomic<bool> failNextAllocation{false};
 std::atomic<bool> useFakeMillis{false};
 std::atomic<uint32_t> fakeMillis{0};
+struct HostSocketAddresses {
+    sockaddr_storage peer{};
+    sockaddr_storage local{};
+    bool peerValid = false;
+    bool localValid = false;
+};
+std::mutex socketAddressMutex;
+std::unordered_map<int, HostSocketAddresses> socketAddresses;
 thread_local HostTaskControl* currentTask = nullptr;
 }
 
@@ -106,6 +116,92 @@ void hostSetMillis(uint32_t value) {
     useFakeMillis.store(true, std::memory_order_release);
 }
 void hostUseSteadyMillis() { useFakeMillis.store(false, std::memory_order_release); }
+
+void hostSetSocketAddress(int fd, bool peer, const char* address) {
+    if (address == nullptr) return;
+    std::lock_guard<std::mutex> lock(socketAddressMutex);
+    HostSocketAddresses& entry = socketAddresses[fd];
+    sockaddr_storage& storage = peer ? entry.peer : entry.local;
+    std::memset(&storage, 0, sizeof(storage));
+    if (std::strchr(address, ':') == nullptr) {
+        sockaddr_in value{};
+        value.sin_family = AF_INET;
+        unsigned a = 0, b = 0, c = 0, d = 0;
+        if (std::sscanf(address, "%u.%u.%u.%u", &a, &b, &c, &d) != 4) return;
+        value.sin_addr.s_addr = (a << 24) | (b << 16) | (c << 8) | d;
+        std::memcpy(&storage, &value, sizeof(value));
+    } else {
+#if LWIP_IPV6
+        sockaddr_in6 value{};
+        value.sin6_family = AF_INET6;
+        if (std::strcmp(address, "::1") == 0) value.sin6_addr.s6_addr[15] = 1;
+        else if (std::strcmp(address, "2001:db8::1") == 0 || std::strcmp(address, "2001:db8::2") == 0) {
+            const uint8_t prefix[] = {0x20, 0x01, 0x0d, 0xb8};
+            std::memcpy(value.sin6_addr.s6_addr, prefix, sizeof(prefix));
+            value.sin6_addr.s6_addr[15] = address[std::strlen(address) - 1] == '2' ? 2 : 1;
+        } else return;
+        std::memcpy(&storage, &value, sizeof(value));
+#else
+        return;
+#endif
+    }
+    if (peer) entry.peerValid = true;
+    else entry.localValid = true;
+}
+
+void hostInvalidateSocket(int fd) {
+    std::lock_guard<std::mutex> lock(socketAddressMutex);
+    socketAddresses.erase(fd);
+}
+
+static int hostCopySocketAddress(int fd, sockaddr* address, socklen_t* addressBytes, bool peer) {
+    std::lock_guard<std::mutex> lock(socketAddressMutex);
+    const auto found = socketAddresses.find(fd);
+    if (found == socketAddresses.end() || address == nullptr || addressBytes == nullptr) return -1;
+    const HostSocketAddresses& entry = found->second;
+    const bool valid = peer ? entry.peerValid : entry.localValid;
+    if (!valid) return -1;
+    const sockaddr_storage& value = peer ? entry.peer : entry.local;
+    socklen_t bytes = 0;
+    if (value.ss_family == AF_INET) bytes = sizeof(sockaddr_in);
+#if LWIP_IPV6
+    else if (value.ss_family == AF_INET6) bytes = sizeof(sockaddr_in6);
+#endif
+    else return -1;
+    if (*addressBytes < bytes) return -1;
+    std::memcpy(address, &value, bytes);
+    *addressBytes = bytes;
+    return 0;
+}
+
+int host_getpeername(int fd, sockaddr* address, socklen_t* addressBytes) {
+    return hostCopySocketAddress(fd, address, addressBytes, true);
+}
+int host_getsockname(int fd, sockaddr* address, socklen_t* addressBytes) {
+    return hostCopySocketAddress(fd, address, addressBytes, false);
+}
+const char* host_inet_ntop(int family, const void* source, char* destination, socklen_t capacity) {
+    if (source == nullptr || destination == nullptr) return nullptr;
+    if (family == AF_INET) {
+        const uint32_t value = static_cast<const in_addr*>(source)->s_addr;
+        const int count = std::snprintf(destination, capacity, "%u.%u.%u.%u",
+            static_cast<unsigned>((value >> 24) & 0xff), static_cast<unsigned>((value >> 16) & 0xff),
+            static_cast<unsigned>((value >> 8) & 0xff), static_cast<unsigned>(value & 0xff));
+        return count >= 0 && static_cast<socklen_t>(count) < capacity ? destination : nullptr;
+    }
+#if LWIP_IPV6
+    if (family == AF_INET6) {
+        const in6_addr* value = static_cast<const in6_addr*>(source);
+        const bool loopback = value->s6_addr[15] == 1 && value->s6_addr[0] == 0;
+        const char* text = loopback ? "::1" : (value->s6_addr[15] == 2 ? "2001:db8::2" : "2001:db8::1");
+        const size_t bytes = std::strlen(text) + 1;
+        if (bytes > capacity) return nullptr;
+        std::memcpy(destination, text, bytes);
+        return destination;
+    }
+#endif
+    return nullptr;
+}
 
 namespace {
 void registerSemaphore(HostSemaphoreState* sem) {

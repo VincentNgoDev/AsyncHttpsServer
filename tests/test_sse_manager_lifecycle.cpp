@@ -857,6 +857,10 @@ void test_core_ownership_commit_prevents_worker_completion() {
     const unsigned queryReads = request.queryReads.load();
     CHECK(view.copyHeaderValue("Last-Event-ID", header, sizeof(header)) == Status::InvalidState);
     CHECK(view.copyQueryParameter("q", query, sizeof(query)) == Status::InvalidState);
+    char address[48] = "must-be-cleared";
+    CHECK(view.copyRemoteAddress(address, sizeof(address)) == Status::InvalidState);
+    CHECK(view.copyRemoteAddress(nullptr, 0) == Status::InvalidState);
+    CHECK(address[0] == '\0');
     CHECK(request.headerReads.load() == headerReads && request.queryReads.load() == queryReads);
 
     const unsigned responseCalls = request.responseCalls.load();

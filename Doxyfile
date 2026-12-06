@@ -1,7 +1,7 @@
 # Reproducible public API documentation for AsyncHttpsServer.
 # Generate with: powershell -NoProfile -ExecutionPolicy Bypass -File tools/generate_docs.ps1
 PROJECT_NAME           = AsyncHttpsServer
-PROJECT_NUMBER         = 0.1.0
+PROJECT_NUMBER         = 0.1.1
 PROJECT_BRIEF          = "Bounded asynchronous HTTPS server for ESP32"
 OUTPUT_DIRECTORY       = build/doxygen
 CREATE_SUBDIRS         = NO
@@ -24,8 +24,10 @@ WARN_LOGFILE           = build/doxygen/warnings.log
 INPUT                  = docs/API_REFERENCE.md \
                          docs/API_NAMING_CONVENTION.md \
                          docs/RELEASE_MANAGEMENT.md \
+                         docs/RELEASE_QUALIFICATION_v0.1.1.md \
                          docs/ARCHITECTURE.md \
                          docs/BOARD_COMPATIBILITY.md \
+                         docs/BOARD_COMPATIBILITY_REPORT_TEMPLATE.md \
                          docs/DEVELOPER_GUIDE.md \
                          docs/API_AND_RESOURCE_GUIDE.md \
                          docs/MEMORY_ARCHITECTURE.md \

@@ -1,4 +1,4 @@
-# AsyncHttpsServer v0.1.0
+# AsyncHttpsServer v0.1.1
 
 AsyncHttpsServer provides bounded asynchronous request dispatch, request cancellation and deadlines, streamed request/response bodies, Server-Sent Events (SSE), and bounded static-file streaming on ESP32.
 
@@ -7,7 +7,7 @@ AsyncHttpsServer provides bounded asynchronous request dispatch, request cancell
 - Arduino-ESP32 Core 3.3.3.
 - Maintainer-tested boards: LOLIN S2 Mini (ESP32-S2) and an ESP32-S3 development board, with PSRAM enabled. See [Board Compatibility](docs/BOARD_COMPATIBILITY.md) for the evidence scope and unqualified targets.
 - PSRAM is required by the library's PSRAM-backed allocation policy. Worker task stacks and required RTOS structures use Internal memory.
-- The default request-header limit is 1024 bytes. The v0.1.0 supported maximum is 1024 bytes; lower positive limits are configurable. SDK validation remains tied to `CONFIG_HTTPD_MAX_REQ_HDR_LEN`; ESP-IDF HTTPD owns HTTP 431 handling.
+- The default request-header limit is 1024 bytes. The v0.1.1 supported maximum remains 1024 bytes; lower positive limits are configurable. SDK validation remains tied to `CONFIG_HTTPD_MAX_REQ_HDR_LEN`; ESP-IDF HTTPD owns HTTP 431 handling.
 
 ## Install
 
@@ -21,7 +21,7 @@ With Arduino-ESP32 Core 3.3.3, the public ESP-IDF `esp_http_server.h` header for
 
 1. Enable and initialize board PSRAM using the board's Arduino configuration.
 2. Before starting Wi-Fi or other TLS users, call `AsyncHttpsServer::installMbedTlsPsramAllocator()` and check its `Status`.
-3. Start networking, fill `ServerConfig` with live certificate/key buffers and explicit capacities, then call and check `configure()`.
+3. Start networking, fill `ServerConfig` with live certificate/key buffers and explicit capacities, then call and check `configure()`. PEM byte counts passed to ESP-IDF include the terminating NUL; for static NUL-terminated arrays, use `sizeof(array)`.
 4. Register routes before `begin()`. Check every returned status.
 5. Stop SSE owners before stopping Core. Call `stop()` from an owner/control task and verify its result before releasing callback context or PEM storage.
 
@@ -37,6 +37,8 @@ The examples use a private demonstration AP and a disposable self-signed certifi
 - `examples/ReliableSSE`: application ACK and resume/resync flow.
 - `examples/Diagnostics`: detailed heap, TLS, filesystem, lifecycle, and SSE probes.
 - `examples/DualCoreConfiguration`: request HTTP worker affinity to core 0; the example does not measure runtime affinity.
+
+`RequestView::copyRemoteAddress()` and `copyLocalAddress()` copy the peer and server IP address into a caller-owned buffer during the route callback. They support IPv4 and IPv6 when available in the target SDK and return `BufferTooSmall` if the buffer cannot hold the address and NUL terminator. On failure, a non-null buffer with positive capacity is empty. The textual form follows the address family returned by the target socket: one IPv4 address may appear as `192.168.1.26` or `::FFFF:192.168.1.26`. Do not use string equality alone to decide IP equivalence; the API does not normalize addresses. Do not call these methods after request ownership transfers to an asynchronous owner such as SSE.
 
 Read the [Developer Guide](docs/DEVELOPER_GUIDE.md), [API Reference](docs/API_REFERENCE.md), [API and Resource Guide](docs/API_AND_RESOURCE_GUIDE.md), [Static Files](docs/STATIC_FILES.md), [SSE](docs/SSE.md), and [Known Limitations](docs/KNOWN_LIMITATIONS.md). Release and compatibility versions are managed independently; see [Release Management](docs/RELEASE_MANAGEMENT.md).
 
@@ -75,4 +77,4 @@ This example is only a setup sketch: initialize PSRAM and install the library's 
 
 ## Release qualification
 
-The v0.1.0 qualification reports and source provenance are distributed separately from this source tree. See `CHANGELOG.md`, `docs/KNOWN_LIMITATIONS.md`, and `docs/BOARD_COMPATIBILITY.md` for the public release scope.
+The v0.1.0 board results remain historical evidence. Current v0.1.1 build and runtime evidence, including its scope and untested items, is recorded in [Release Qualification](docs/RELEASE_QUALIFICATION_v0.1.1.md) and [Board Compatibility](docs/BOARD_COMPATIBILITY.md).

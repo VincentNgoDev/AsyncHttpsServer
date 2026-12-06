@@ -21,6 +21,6 @@ Worker tasks use static task/stack allocation with RTOS-required Internal memory
 
 ## Request header contract
 
-The v0.1.0 default and supported maximum are 1024 bytes. Smaller positive values may be configured. SDK configuration remains authoritative for validation and HTTP 431 behavior.
+The v0.1.0 default and supported maximum remain 1024 bytes in v0.1.1. Smaller positive values may be configured. SDK configuration remains authoritative for validation and HTTP 431 behavior.
 
 The library does not declare a maximum supported client count. Socket, worker, queue, TLS, memory and application workload limits interact and require target-specific qualification.

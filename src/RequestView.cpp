@@ -2,7 +2,73 @@
 #include "AsyncHttpsDiagnostics.h"
 #include "AsyncHttpsMemory.h"
 
+#include <lwip/inet.h>
+#include <lwip/sockets.h>
+
+#include <string.h>
+
 namespace async_https {
+
+namespace {
+
+Status copyRequestAddress(const httpd_req_t* request,
+                          bool remote,
+                          char* buffer,
+                          size_t capacity,
+                          CancellationPredicate cancellation,
+                          void* cancellationContext) {
+    if (buffer != nullptr && capacity != 0) buffer[0] = '\0';
+    if (request == nullptr) return Status::InvalidState;
+    if (buffer == nullptr || capacity == 0) return Status::InvalidArgument;
+    if (cancellation != nullptr && cancellation(cancellationContext)) return Status::Cancelled;
+
+    const int fd = httpd_req_to_sockfd(const_cast<httpd_req_t*>(request));
+    if (fd < 0) return Status::InvalidState;
+
+    sockaddr_storage address{};
+    socklen_t addressBytes = sizeof(address);
+    const int result = remote
+        ? getpeername(fd, reinterpret_cast<sockaddr*>(&address), &addressBytes)
+        : getsockname(fd, reinterpret_cast<sockaddr*>(&address), &addressBytes);
+    if (result != 0) return Status::IdFError;
+
+    const void* source = nullptr;
+    if (address.ss_family == AF_INET) {
+        source = &reinterpret_cast<const sockaddr_in*>(&address)->sin_addr;
+#if LWIP_IPV6
+    } else if (address.ss_family == AF_INET6) {
+        source = &reinterpret_cast<const sockaddr_in6*>(&address)->sin6_addr;
+#endif
+    } else {
+        return Status::IdFError;
+    }
+
+#if LWIP_IPV6
+    char formatted[INET6_ADDRSTRLEN];
+#else
+    char formatted[INET_ADDRSTRLEN];
+#endif
+    if (inet_ntop(address.ss_family, source, formatted, sizeof(formatted)) == nullptr)
+        return Status::IdFError;
+    const size_t required = strlen(formatted) + 1;
+    if (capacity < required) return Status::BufferTooSmall;
+    memcpy(buffer, formatted, required);
+    return Status::Ok;
+}
+
+}  // namespace
+
+Status RequestView::copyRemoteAddress(char* buffer, size_t capacity) const {
+    if (buffer != nullptr && capacity != 0) buffer[0] = '\0';
+    if (accessRevoked_) return Status::InvalidState;
+    return copyRequestAddress(request_, true, buffer, capacity, cancellation_, cancellationContext_);
+}
+
+Status RequestView::copyLocalAddress(char* buffer, size_t capacity) const {
+    if (buffer != nullptr && capacity != 0) buffer[0] = '\0';
+    if (accessRevoked_) return Status::InvalidState;
+    return copyRequestAddress(request_, false, buffer, capacity, cancellation_, cancellationContext_);
+}
 
 Status RequestView::copyHeaderValue(const char* name, char* output, size_t outputBytes) const {
     if (accessRevoked_) return Status::InvalidState;
