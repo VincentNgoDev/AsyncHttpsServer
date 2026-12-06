@@ -32,3 +32,7 @@ The generated HTML is written under the ignored `build/doxygen/html/` directory.
 - [`AsyncHttpsServer.h`](_async_https_server_8h_source.html): configuration, request view, response writer, routes, and server lifecycle.
 - [`AsyncHttpsSse.h`](_async_https_sse_8h_source.html): bounded SSE streams, publication, acknowledgement, reconnect validation, and shutdown.
 - [`AsyncHttpsStaticFile.h`](_async_https_static_file_8h_source.html): URL mapping and bounded static-file streaming.
+
+## Request address representation
+
+`RequestView::copyRemoteAddress()` and `copyLocalAddress()` return the address family representation provided by the active target socket. An IPv4 address may be formatted as `192.168.1.26` or `::FFFF:192.168.1.26`. Those strings may represent the same IPv4 address. The API preserves the SDK representation and provides no normalization or comparison operation; application code must not infer IP equivalence from string equality alone. See the public declarations in [`AsyncHttpsServer.h`](_async_https_server_8h_source.html).

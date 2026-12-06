@@ -7,7 +7,7 @@ body:
       value: Remove credentials, private keys, MAC addresses, serial numbers, public IPs, and unsanitized logs before submitting.
   - type: input
     id: version
-    attributes: { label: Library version, placeholder: 0.1.0 }
+    attributes: { label: Library version, placeholder: 0.1.1 }
     validations: { required: true }
   - type: input
     id: core

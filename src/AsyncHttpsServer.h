@@ -18,7 +18,7 @@ namespace async_https {
 
 /** @brief Outcome returned by Core configuration, lifecycle, and response operations.
  *
- * Values are stable within the v0.1.0 API contract. `IdFError` indicates an
+ * Values are stable within the v0.1.1 API contract. `IdFError` indicates an
  * ESP-IDF HTTP/TLS operation failed; `lastError()` can provide the last server
  * initialization/HTTPD error where applicable.
  */
@@ -41,7 +41,7 @@ enum class Status : uint8_t {
  *
  * Capacities are copied by `configure()`. Certificate and key bytes are
  * borrowed by ESP-IDF after `begin()` and must remain alive and unchanged until
- * `stop()` succeeds. The 1024-byte request-header value is the v0.1.0 default
+ * `stop()` succeeds. The 1024-byte request-header value is the v0.1.1 default
  * and supported maximum; smaller positive values may be selected.
  */
 struct ServerConfig {
@@ -63,7 +63,7 @@ struct ServerConfig {
     uint16_t sendTimeoutSeconds = 3;       /**< ESP-IDF socket send timeout. */
     uint32_t handlerTimeoutMs = 10000;     /**< Cooperative request deadline; application callbacks are not preempted. */
     size_t maxUriBytes = 96;               /**< Maximum accepted URI length in bytes. */
-    size_t maxHeaderBytes = 1024;          /**< Request-header limit; v0.1.0 supports at most 1024 bytes. */
+    size_t maxHeaderBytes = 1024;          /**< Request-header limit; v0.1.1 supports at most 1024 bytes. */
     size_t maxRequestBodyBytes = 2048;     /**< Default per-request body bound, further reducible per route. */
     size_t maxResponseBytes = 8192;         /**< Maximum response representation size. */
     size_t responseChunkBytes = 2048;       /**< Maximum response chunk and bounded temporary response buffer size. */
@@ -218,6 +218,38 @@ struct RequestView {
      * @note The value is copied as returned by ESP-IDF; percent-encoded sequences are not URL-decoded.
      */
     Status copyQueryParameter(const char* name, char* output, size_t outputBytes) const;
+    /** @brief Copy the remote peer IP address without its port.
+     * @param buffer Caller-owned destination; it is empty on failure when capacity is nonzero.
+     * @param capacity Destination capacity including the NUL terminator.
+     * @return `Ok`, `InvalidArgument`, `InvalidState`, `Cancelled`, `BufferTooSmall`, or `IdFError`.
+     * @note Evaluation order is: revoked ownership, request validity, output arguments,
+     *       cancellation, socket validity/address lookup, then destination capacity.
+     *       The first matching condition determines the status. If buffer is non-null
+     *       and capacity is nonzero, it is cleared before checks. IPv6 support follows
+     *       the SDK's `LWIP_IPV6` configuration. The request socket is callback-scoped;
+     *       do not call after ownership transfer. No storage is retained or allocated.
+     *       Text representation follows the address family exposed by the target SDK:
+     *       one IPv4 peer may be formatted as `192.168.1.26` or `::FFFF:192.168.1.26`.
+     *       Do not use string equality alone to test IP-address equivalence; this method
+     *       does not normalize IPv4-mapped IPv6 addresses.
+     */
+    Status copyRemoteAddress(char* buffer, size_t capacity) const;
+    /** @brief Copy the local server IP address without its port.
+     * @param buffer Caller-owned destination; it is empty on failure when capacity is nonzero.
+     * @param capacity Destination capacity including the NUL terminator.
+     * @return `Ok`, `InvalidArgument`, `InvalidState`, `Cancelled`, `BufferTooSmall`, or `IdFError`.
+     * @note Evaluation order is: revoked ownership, request validity, output arguments,
+     *       cancellation, socket validity/address lookup, then destination capacity.
+     *       The first matching condition determines the status. If buffer is non-null
+     *       and capacity is nonzero, it is cleared before checks. IPv6 support follows
+     *       the SDK's `LWIP_IPV6` configuration. The request socket is callback-scoped;
+     *       do not call after ownership transfer. No storage is retained or allocated.
+     *       Text representation follows the address family exposed by the target SDK:
+     *       one IPv4 address may be formatted as `192.168.1.26` or `::FFFF:192.168.1.26`.
+     *       Do not use string equality alone to test IP-address equivalence; this method
+     *       does not normalize IPv4-mapped IPv6 addresses.
+     */
+    Status copyLocalAddress(char* buffer, size_t capacity) const;
 
     /** @brief Test the wrap-aware request deadline.
      * @return `true` when the deadline has been reached.

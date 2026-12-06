@@ -3,6 +3,7 @@
  */
 #include <http_parser.h>
 #include <AsyncHttpsServer.h>
+#include <stdio.h>
 #include "../common/ExampleSupport.h"
 
 namespace {
@@ -11,9 +12,18 @@ async_https::AsyncHttpsServer server;
 /**
  * Handles the single GET route by sending a small plain-text body. Any response setup or write failure aborts the response.
  */
-void rootRoute(const async_https::RequestView&, async_https::ResponseWriter& response, void*) {
+void rootRoute(const async_https::RequestView& request, async_https::ResponseWriter& response, void*) {
+    char remoteAddress[46] = {};
+    char localAddress[46] = {};
+    char body[112] = {};
+    if (request.copyRemoteAddress(remoteAddress, sizeof(remoteAddress)) != async_https::Status::Ok ||
+        request.copyLocalAddress(localAddress, sizeof(localAddress)) != async_https::Status::Ok) {
+        response.abort();
+        return;
+    }
+    snprintf(body, sizeof(body), "remote=%s local=%s", remoteAddress, localAddress);
     if (response.setContentType("text/plain; charset=utf-8") != async_https::Status::Ok ||
-        response.sendText("Hello from AsyncHttpsServer") != async_https::Status::Ok) {
+        response.sendText(body) != async_https::Status::Ok) {
         response.abort();
     }
 }

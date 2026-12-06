@@ -17,6 +17,8 @@ run_test test_request_lifecycle "$CXXSTD" -I "$ROOT/src" "$SCRIPT_DIR/test_reque
 run_test test_request_streaming "$CXXSTD" -I "$ROOT/src" "$SCRIPT_DIR/test_request_streaming.cpp"
 run_test test_sse_lifecycle "$CXXSTD" -I "$ROOT/src" "$SCRIPT_DIR/test_sse_lifecycle.cpp"
 run_test test_sse_manager_lifecycle c++17 -DASYNC_HTTPS_TEST_HOOKS -DASYNC_HTTPS_ENABLE_DIAGNOSTICS -I "$SCRIPT_DIR/host_stubs" -I "$ROOT/src" "$SCRIPT_DIR/test_sse_manager_lifecycle.cpp" "$SCRIPT_DIR/host_stubs/stub_runtime.cpp" "$ROOT/src/AsyncHttpsSse.cpp" "$ROOT/src/ResponseWriter.cpp" "$ROOT/src/RequestView.cpp"
+run_test test_request_address c++17 -I "$SCRIPT_DIR/host_stubs" -I "$ROOT/src" "$SCRIPT_DIR/test_request_address.cpp" "$SCRIPT_DIR/host_stubs/stub_runtime.cpp" "$ROOT/src/RequestView.cpp"
+run_test test_request_address_ipv4_only c++17 -DLWIP_IPV6=0 -I "$SCRIPT_DIR/host_stubs" -I "$ROOT/src" "$SCRIPT_DIR/test_request_address.cpp" "$SCRIPT_DIR/host_stubs/stub_runtime.cpp" "$ROOT/src/RequestView.cpp"
 run_test test_static_file_errors c++17 -I "$SCRIPT_DIR/host_stubs" -I "$ROOT/src" "$SCRIPT_DIR/test_static_file_errors.cpp" "$SCRIPT_DIR/host_stubs/stub_runtime.cpp" "$ROOT/src/AsyncHttpsStaticFile.cpp" "$ROOT/src/ResponseWriter.cpp" "$ROOT/src/RequestView.cpp"
 "$PYTHON" "$SCRIPT_DIR/check_header_config_contract.py"
 "$PYTHON" "$SCRIPT_DIR/check_memory_contract.py"

@@ -13,6 +13,6 @@ AsyncHttpsServer uses descriptive verb phrases so callers can distinguish regist
 - `trace...` enables diagnostic tracing and does not alter allocator policy.
 - `stream...` identifies bounded file streaming rather than an in-memory response copy.
 
-The v0.1.0 API exposes the documented operation names directly; callers should use the names shown in the public headers.
+The v0.1.0 API exposes the documented operation names directly; v0.1.1 adds `copyRemoteAddress` and `copyLocalAddress` to copy request socket addresses into caller buffers. Callers should use the names shown in the public headers.
 
 For normal use, prefer Essential API operations. Advanced API operations support SSE and file streaming. `RequestView::bindRequest`, explicit ownership transfer, and `AsyncHttpsSse::formatEvent` are Low-level integration facilities for framework adapters/custom senders. `SseClientQueue` and private implementation symbols are internal and unsupported as application interfaces.

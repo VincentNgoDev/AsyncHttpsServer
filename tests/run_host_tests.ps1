@@ -27,6 +27,8 @@ Invoke-Test 'test_request_streaming' $standard @($sourceRoot) @() @((Join-Path $
 Invoke-Test 'test_sse_lifecycle' $standard @($sourceRoot) @() @((Join-Path $testRoot 'test_sse_lifecycle.cpp'))
 $stubs = Join-Path $testRoot 'host_stubs'
 Invoke-Test 'test_sse_manager_lifecycle' 'c++17' @($stubs,$sourceRoot) @('-DASYNC_HTTPS_TEST_HOOKS','-DASYNC_HTTPS_ENABLE_DIAGNOSTICS') @((Join-Path $testRoot 'test_sse_manager_lifecycle.cpp'),(Join-Path $stubs 'stub_runtime.cpp'),(Join-Path $sourceRoot 'AsyncHttpsSse.cpp'),(Join-Path $sourceRoot 'ResponseWriter.cpp'),(Join-Path $sourceRoot 'RequestView.cpp'))
+Invoke-Test 'test_request_address' 'c++17' @($stubs,$sourceRoot) @() @((Join-Path $testRoot 'test_request_address.cpp'),(Join-Path $stubs 'stub_runtime.cpp'),(Join-Path $sourceRoot 'RequestView.cpp'))
+Invoke-Test 'test_request_address_ipv4_only' 'c++17' @($stubs,$sourceRoot) @('-DLWIP_IPV6=0') @((Join-Path $testRoot 'test_request_address.cpp'),(Join-Path $stubs 'stub_runtime.cpp'),(Join-Path $sourceRoot 'RequestView.cpp'))
 Invoke-Test 'test_static_file_errors' 'c++17' @($stubs,$sourceRoot) @() @((Join-Path $testRoot 'test_static_file_errors.cpp'),(Join-Path $stubs 'stub_runtime.cpp'),(Join-Path $sourceRoot 'AsyncHttpsStaticFile.cpp'),(Join-Path $sourceRoot 'ResponseWriter.cpp'),(Join-Path $sourceRoot 'RequestView.cpp'))
 $python = if ($env:PYTHON) { $env:PYTHON } else { 'python' }
 & $python (Join-Path $testRoot 'check_header_config_contract.py')
