@@ -9,7 +9,7 @@
 #include <string.h>
 #include <WiFi.h>
 #include <esp_heap_caps.h>
-#include "../../../examples/common/ExampleSupport.h"
+#include "../common/ExampleSupport.h"
 
 #ifndef HTTPS_ADDRESS_TEST_WIFI_MODE
 #define HTTPS_ADDRESS_TEST_WIFI_MODE 0 // 0=AP, 1=STA, 2=AP+STA

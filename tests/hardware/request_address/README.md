@@ -1,6 +1,6 @@
 # Request address hardware test
 
-This test-only sketch exercises `RequestView::copyRemoteAddress()` and `copyLocalAddress()` on the qualified ESP32-S2 and ESP32-S3 profiles. It is separate from the production library implementation. It uses the disposable example TLS certificate and reports only the two IP strings for each request.
+The example sketch at `examples/RequestAddressHardware/RequestAddressHardware.ino` exercises `RequestView::copyRemoteAddress()` and `copyLocalAddress()` on the qualified ESP32-S2 and ESP32-S3 profiles. It is separate from the production library implementation. It uses the disposable example TLS certificate and reports only the two IP strings for each request.
 
 ## Build profiles
 
